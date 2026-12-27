@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>어린이 찬송</title>
+<meta name="description" content="2026 어린이 주일집회 찬송 네 곡">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#8fcdec">
+<meta property="og:type" content="website">
+<meta property="og:title" content="어린이 찬송">
+<meta property="og:description" content="2026 어린이 주일집회 찬송 네 곡">
+<meta property="og:image" content="https://solow78.github.io/hymn-2026/img/share.jpg">
+<meta property="og:url" content="https://solow78.github.io/hymn-2026/">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="jua.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Hymn Jua";src:url(jua.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0}
+:root{--ground:#8fcdec;--accent:#d3302a;--ink:#22313a}
+html{background:var(--ground);transition:background-color .6s}
+body{font-family:"Hymn Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);word-break:keep-all;-webkit-tap-highlight-color:transparent;
+ min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:url(img/paper.webp) 0 0/320px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+.stage{position:relative;width:100%;height:min(86vw,max(46vh,300px));height:min(86vw,max(46svh,300px));overflow:hidden;flex:none}
+.scene{position:absolute;left:50%;bottom:0;width:100%;aspect-ratio:1000/860;transform:translateX(-50%);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.scene.on{opacity:1;visibility:visible}
+.scene>img{position:absolute;display:block}
+.scene .base{inset:0;width:100%;height:100%}
+.bit{transform:translate(-50%,-50%) rotate(var(--r)) scale(0);transition:transform .28s steps(4)}
+.bit.root{transform:translate(-50%,-100%) rotate(var(--r)) scale(0);transform-origin:50% 100%}
+.bit.up{transform:translate(-50%,-50%) rotate(var(--r)) scale(1);transition:transform .5s cubic-bezier(.2,1.5,.4,1)}
+.bit.root.up{transform:translate(-50%,-100%) rotate(var(--r)) scale(1)}
+.wave{left:-12%;width:124%;bottom:-9%}
+.wave.b{bottom:-17%;left:-18%;filter:brightness(.86)}
+/* 종이를 한 장씩 옮겨 찍은 듯 끊어지는 움직임 */
+@keyframes sway{0%,49%{rotate:-2.5deg}50%,100%{rotate:2.5deg}}
+@keyframes drift{0%,24%{translate:0}25%,49%{translate:1.4% 2%}50%,74%{translate:2.6% 0}75%,100%{translate:1.2% -2%}}
+.playing .on .bit.up{animation:sway 1s infinite;animation-delay:var(--d)}
+.playing .on .wave{animation:drift 1.6s infinite}
+.playing .on .wave.b{animation-direction:reverse}
+
+h1{position:absolute;z-index:3;left:0;top:max(14px,env(safe-area-inset-top));padding:10px 26px 10px 20px;font-size:23px;font-weight:400;line-height:1.1;
+ background:#fff url(img/paper.webp) 0 0/320px;clip-path:polygon(0 4%,38% 0,71% 3%,97% 0,100% 47%,96% 100%,52% 96%,20% 100%,0 95%)}
+.h1wrap{filter:drop-shadow(2px 4px 3px rgba(20,28,48,.3));position:absolute;inset:0;z-index:3;pointer-events:none}
+
+.desk{position:relative;z-index:4;flex:1;margin-top:-14px;filter:drop-shadow(0 -4px 5px rgba(20,28,48,.26))}
+.sheet{min-height:100%;padding:30px 20px calc(24px + env(safe-area-inset-bottom));background:#fff url(img/paper.webp) 0 0/320px;
+ clip-path:polygon(0 9px,14% 3px,31% 8px,52% 1px,70% 7px,88% 2px,100% 8px,100% 100%,0 100%)}
+.now{font-size:25px;font-weight:400;line-height:1.25;text-align:center;text-wrap:balance;min-height:2.5em;display:grid;place-items:center}
+.seek{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;font-size:16px;margin-top:4px}
+.seek span:last-child{text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;cursor:pointer;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p),#d5dde2 var(--p))}
+input[type=range]::-moz-range-track{height:12px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p),#d5dde2 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-7px;border-radius:50%;background:var(--accent);border:4px solid #fff;box-shadow:0 2px 4px rgba(20,28,48,.45)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);border:4px solid #fff;box-shadow:0 2px 4px rgba(20,28,48,.45)}
+.keys{display:flex;justify-content:center;align-items:center;gap:26px;margin:0 0 20px}
+.keys button{width:56px;height:56px;display:grid;place-items:center}
+.keys svg{width:32px;height:32px;fill:currentColor}
+.keys .play{width:84px;height:84px;color:#fff;filter:drop-shadow(2px 4px 3px rgba(20,28,48,.38))}
+.play i{grid-area:1/1;width:100%;height:100%;background:var(--accent) url(img/paper.webp) 0 0/320px;transition:background-color .6s;
+ clip-path:polygon(50% 0,70% 4%,87% 15%,97% 33%,100% 52%,95% 72%,82% 89%,64% 98%,44% 100%,25% 94%,10% 80%,1% 61%,2% 40%,11% 20%,29% 6%)}
+.play svg{grid-area:1/1;width:40px;height:40px;position:relative}
+.play:active,.keys button:active{scale:.94}
+.pause,.playing .tri{display:none}.playing .pause{display:block}
+.oops{text-align:center;font-size:17px;color:#a81f1a;margin:0 0 14px}
+.oops[hidden]{display:none}
+
+ol{list-style:none;padding:0;max-width:560px;margin:0 auto}
+li+li{border-top:2px dashed #c3ced5}
+li button{width:100%;min-height:62px;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;padding:8px 10px;font-size:19px;line-height:1.25}
+li img{width:44px;height:44px;object-fit:contain}
+li time{font-size:16px;color:#50616c}
+li button[aria-current=true]{background:var(--ground);clip-path:polygon(0 6%,24% 0,58% 4%,100% 0,99% 94%,66% 100%,30% 95%,1% 100%)}
+li button[aria-current=true] time{color:inherit}
+.s4 li button[aria-current=true]{color:#fff}
+.s4 li button:focus-visible{outline-offset:-4px}
+
+.wall{max-width:560px;margin:44px auto 0;width:100%;text-align:center}
+.wall h2{font-size:25px;font-weight:400}.wall p{font-size:17px;color:#50616c;margin:4px 0 20px}
+#photos{display:grid;grid-template-columns:1fr 1fr;gap:22px 14px;padding-bottom:70px}
+#photos button{position:relative;background:#fff;padding:7px 7px 20px;rotate:var(--r);box-shadow:1px 3px 7px rgba(20,28,48,.35)}
+#photos button::before{content:"";position:absolute;z-index:1;top:-10px;left:50%;width:62px;height:20px;margin-left:-31px;rotate:var(--t);background:var(--c);opacity:.86;
+ clip-path:polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)}
+#photos img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#d5dde2}
+#mini{position:fixed;z-index:9;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:68px;height:68px;display:grid;place-items:center;color:#fff;filter:drop-shadow(2px 4px 4px rgba(20,28,48,.45))}
+#mini[hidden]{display:none}#mini svg{width:32px;height:32px;fill:currentColor}
+dialog{border:0;padding:0;margin:auto;background:none;max-width:none;max-height:none}
+dialog::backdrop{background:rgba(24,34,44,.86)}
+dialog button{display:block;background:#fff;padding:10px 10px 30px}
+dialog img{display:block;width:min(92vw,78vh,900px);aspect-ratio:1}
+@media (min-width:860px){
+ body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(400px,.85fr)}
+ .stage{height:100vh;position:sticky;top:0}
+ .desk{margin:0 0 0 -14px;filter:drop-shadow(-4px 0 5px rgba(20,28,48,.26))}
+ .sheet{display:flex;flex-direction:column;justify-content:center;padding:40px 48px;clip-path:polygon(9px 0,3px 14%,8px 31%,1px 52%,7px 70%,2px 88%,8px 100%,100% 100%,100% 0)}
+ ol{width:100%}
+ h1{font-size:34px;padding:14px 38px 14px 28px;top:28px}
+ .now{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(24,34,44,.55)}
+#gate[hidden]{display:none}
+#gate form{width:min(100%,360px);padding:34px 26px 30px;text-align:center;background:#fff url(img/paper.webp) 0 0/320px;clip-path:polygon(0 1%,30% 0,64% 2%,100% 0,99% 48%,100% 99%,58% 98%,24% 100%,1% 98%)}
+#gate h2{font-size:27px;font-weight:400}#gate label{display:block;margin:10px 0 14px;font-size:18px;line-height:1.4}
+#gate input{width:100%;height:54px;font:inherit;font-size:22px;text-align:center;color:inherit;border:2px solid #7d8b94;border-radius:4px;background:#fff}
+#gate button{width:100%;height:54px;margin-top:12px;font-size:21px;color:#fff;background:#d3302a;border-radius:4px}#gate button:disabled{opacity:.6}
+#gate p{min-height:1.4em;margin-top:12px;font-size:17px;color:#a81f1a}
+@keyframes wait{50%{opacity:.45}}.busy .play{animation:wait 1s infinite}
+</style>
+</head>
+<body class="s1">
+<main style="display:contents" inert>
+<div class="stage">
+  <div class="h1wrap"><h1>어린이 찬송</h1></div>
+  <div id="scenes" aria-hidden="true"></div>
+</div>
+<div class="desk"><div class="sheet">
+  <h2 class="now" id="now"></h2>
+  <div class="seek"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="재생 위치"><span id="dur"></span></div>
+  <div class="keys">
+    <button id="prev" aria-label="이전 곡"><svg viewBox="0 0 32 32"><path d="M4 5h5v22H4zM28 4v24L10 16z"/></svg></button>
+    <button id="play" class="play" aria-label="재생"><i></i><svg class="tri" viewBox="0 0 32 32"><path d="M8 3l21 13L8 29z"/></svg><svg class="pause" viewBox="0 0 32 32"><path d="M6 4h8v24H6zM18 4h8v24h-8z"/></svg></button>
+    <button id="next" aria-label="다음 곡"><svg viewBox="0 0 32 32"><path d="M23 5h5v22h-5zM4 4v24l18-12z"/></svg></button>
+  </div>
+  <p class="oops" id="oops" role="alert" hidden>소리를 불러오지 못했어요. 재생 버튼을 다시 눌러 주세요.</p>
+  <ol id="list"></ol>
+  <section class="wall" aria-labelledby="wt"><h2 id="wt">한 해를 돌아본 우리들</h2><p>2026년 12월 27일</p><div id="photos"></div></section>
+</div></div>
+</main>
+<button id="mini" class="play" aria-label="재생" hidden><i></i><svg class="tri" viewBox="0 0 32 32"><path d="M8 3l21 13L8 29z"/></svg><svg class="pause" viewBox="0 0 32 32"><path d="M6 4h8v24H6zM18 4h8v24h-8z"/></svg></button>
+<dialog id="big" aria-label="사진 크게 보기"><button aria-label="닫기"><img alt=""></button></dialog>
+<div id="gate"><form><h2>어린이 찬송</h2><label id="gl">찬송을 여는 중이에요</label><button hidden>다시 열기</button><p id="gm" role="alert"></p></form></div>
+<audio id="a" preload="metadata"></audio>
+<script>
+// 그림 조각: [파일, x, y, 너비, 기울기] 는 장면 크기에 대한 백분율. 노래가 흐르는 만큼 차례로 나타난다.
+const songs=[
+ {t:'어떤 나무에서 사과가 열린다면',s:35.2,g:'#8fcdec',c:'#d3302a',i:'apple',
+  b:[['apple',30,45,11,-8],['apple',63,49,11,6],['apple',46,27,11,-4],['apple',74,37,10,10],['apple',20,34,10,-10],['apple',50,53,10,4],['apple',60,20,10,8],['apple',70,27,9,-6]]},
+ {t:'부모님께 감사한 마음',s:44.9,g:'#f49aa5',c:'#c01f38',i:'carnation',
+  b:[['carnation',50,20,21,0],['carnation2',40,25,18,9],['carnation2',60,25,18,-7],['carnation',30,38,19,12],['carnation',70,38,19,-12],['carnation',45,40,17,5],['carnation2',56,41,17,-4]]},
+ {t:'감사의 말 씨를 심었어요',s:95.9,g:'#fbd35e',c:'#c94a17',i:'sprout',root:1,
+  b:[['sprout',50,68,14,0],['sprout',22,68,13,-4],['flower',36,69,17,3],['sprout',78,68,13,4],['flower2',64,69,18,-3],['flower2',10,69,16,-4],['flower',90,69,16,4]]},
+ {t:'누구든지 내가 주는 물을 마시는 사람은',s:146.6,g:'#17728f',c:'#0f6480',i:'drop',
+  b:[['drop',50,9,10,0],['drop',24,30,9,24],['drop',76,30,9,-24],['drop',12,52,9,18],['drop',88,52,9,-18],['drop',37,17,7,10],['drop',63,17,7,-10],['drop',10,24,6,12],['drop',90,24,6,-12]]}
+];
+// 음원과 사진은 AES-256-GCM 으로 암호화되어 있고, 비밀번호로 만든 열쇠로 이 화면 안에서만 푼다
+const SALT=Uint8Array.from(atob('pS1hMVZq0+hPicrA6VZabA=='),x=>x.charCodeAt(0));
+let KEY;const ready=[],job=[];
+const makeKey=async p=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:SALT,iterations:600000},await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+const grab=async f=>{const r=await fetch(f);if(!r.ok)throw Error('net');return r.arrayBuffer()};
+const plain=(b,k)=>crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));
+const file=async(f,type)=>URL.createObjectURL(new Blob([await plain(await grab(f),KEY)],{type}));
+const song=k=>job[k]||(job[k]=file('audio/0'+(k+1)+'.bin','audio/mpeg').then(u=>ready[k]=u,e=>{job[k]=null;throw e}));
+const $=i=>document.getElementById(i),a=$('a'),body=document.body,seek=$('seek');
+let n=0,drag=false,started=false;
+const mm=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const pic=(src,cls)=>{const e=new Image;e.alt='';e.src='img/'+src+'.webp';e.className=cls||'';return e};
+songs.forEach((s,k)=>{
+  const d=document.createElement('div');d.className='scene';
+  s.fill=()=>{ if(s.ready)return; s.ready=1;
+    d.append(pic('scene'+(k+1),'base'));
+    s.bits=s.b.map(([f,x,y,w,r],j)=>{const e=pic(f,'bit up'+(s.root?' root':''));e.style.cssText=`left:${x}%;top:${y}%;width:${w}%;--r:${r}deg;--d:${-j*.37}s`;d.append(e);return e});
+    if(k===3)d.append(pic('wave','wave'),pic('wave','wave b'));
+  };
+  s.el=d;$('scenes').append(d);
+  const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('span'),m=document.createElement('time');
+  t.textContent=s.t;m.textContent=mm(s.s);b.append(pic(s.i),t,m);b.onclick=()=>k===n&&started?toggle():go(k,true);
+  li.append(b);$('list').append(li);s.btn=b;
+});
+const len=()=>isFinite(a.duration)&&a.duration>0?a.duration:songs[n].s;
+function grow(p){songs[n].bits.forEach((e,j,l)=>e.classList.toggle('up',!started||p>=(j+.35)/(l.length+.2)))}
+function draw(){
+  const p=Math.min(1,a.currentTime/len());
+  if(!drag){seek.value=p*1000;seek.style.setProperty('--p',p*100+'%');$('cur').textContent=mm(a.currentTime);
+    seek.setAttribute('aria-valuetext',mm(a.currentTime)+' / '+mm(len()))}
+  grow(p);
+}
+function go(k,play){
+  n=(k+songs.length)%songs.length;const s=songs[n];s.fill();started=!!play;
+  if(ready[n])a.src=ready[n];else{a.removeAttribute('src');a.load()}
+  songs.forEach((q,j)=>{q.el.classList.toggle('on',j===n);q.btn.setAttribute('aria-current',j===n)});
+  body.className=(body.classList.contains('playing')?'playing ':'')+'s'+(n+1);
+  const r=document.documentElement.style;r.setProperty('--ground',s.g);r.setProperty('--accent',s.c);
+  document.querySelector('meta[name=theme-color]').content=s.g;
+  $('now').textContent=s.t;$('dur').textContent=mm(s.s);$('oops').hidden=true;
+  seek.value=0;seek.style.setProperty('--p','0%');$('cur').textContent='0:00';grow(0);
+  if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:s.t,artist:'어린이 찬송',album:'2026 어린이 주일집회 찬송',artwork:[{src:new URL('img/icon.png',location).href,sizes:'512x512',type:'image/png'}]});
+  if(play)start();
+}
+function start(){
+  $('oops').hidden=true;
+  started=true;
+  if(!ready[n]){const k=n;body.classList.add('busy');song(k).then(()=>{if(k===n&&started)start()},()=>{if(k===n)fail()}).finally(()=>{if(ready[n]||k===n)body.classList.remove('busy')});return}
+  if(a.error||!a.getAttribute('src'))a.src=ready[n];
+  const p=a.play();if(p)p.catch(e=>{if(e.name!=='AbortError')fail()});
+}
+function fail(){$('oops').hidden=false;body.classList.remove('playing')}
+function toggle(){a.paused?start():a.pause()}
+const state=()=>{const on=!a.paused&&!a.ended;body.classList.toggle('playing',on);for(const b of [$('play'),$('mini')])b.setAttribute('aria-label',on?'일시정지':'재생')};
+a.onplay=a.onpause=state;a.ontimeupdate=draw;a.onerror=fail;
+a.onloadedmetadata=()=>{$('dur').textContent=mm(len())};
+a.onended=()=>n<songs.length-1?go(n+1,true):(go(0,false),state());
+$('play').onclick=toggle;
+$('next').onclick=()=>go(n+1,started);
+$('prev').onclick=()=>a.currentTime>3?(a.currentTime=0,draw()):go(n-1,started);
+seek.oninput=()=>{drag=true;const p=seek.value/1000;started=true;seek.style.setProperty('--p',p*100+'%');$('cur').textContent=mm(p*len());grow(p)};
+seek.onchange=()=>{const t=seek.value/1000*len();drag=false;
+  if(a.readyState>0)a.currentTime=t;else{a.addEventListener('loadedmetadata',()=>{a.currentTime=t},{once:true});a.load()}};
+if('mediaSession' in navigator)for(const [k,f] of [['play',start],['pause',()=>a.pause()],['previoustrack',()=>go(n-1,true)],['nexttrack',()=>go(n+1,true)]])try{navigator.mediaSession.setActionHandler(k,f)}catch(e){}
+for(let k=1;k<=12;k++){
+  const b=document.createElement('button'),e=new Image;e.loading='lazy';e.width=e.height=900;e.alt='발표하는 어린이 '+k;
+  b.style.cssText=`--r:${[-2,1.6,1.2,-1.4][k%4]}deg;--t:${[-5,4,2,-3,6][k%5]}deg;--c:${['#fbd35e','#8fcdec','#f49aa5','#8cc75c'][(k*3+(k>>2))%4]}`;
+  b.append(e);b.onclick=()=>{const g=$('big').querySelector('img');g.src=e.src;g.alt=e.alt;$('big').showModal()};$('photos').append(b);
+}
+const pics=[...document.querySelectorAll('#photos img')];
+$('big').onclick=()=>$('big').close();
+$('mini').onclick=toggle;
+// 큰 재생 버튼이 화면 밖으로 나가면 작은 버튼을 띄운다
+if('IntersectionObserver' in window)new IntersectionObserver(e=>{$('mini').hidden=e[0].isIntersecting}).observe($('play'));
+go(0,false);
+addEventListener('load',()=>songs.forEach(s=>s.fill()));
+async function unlock(p,_){
+  const m=$('gm'),btn=$('gate').querySelector('button');if(!p){$('gl').textContent='카톡방에 올라온 링크를 눌러서 열어 주세요';return}
+  if(!window.crypto||!crypto.subtle){m.textContent='이 주소에서는 열 수 없어요. https 주소로 열어 주세요.';return}
+  btn.disabled=true;m.textContent='';
+  try{
+    const b=await grab('check.bin'),k=await makeKey(p);
+    try{await plain(b,k)}catch(e){try{localStorage.removeItem('hymn')}catch(_){}
+      $('gl').textContent='카톡방에 올라온 링크를 눌러서 열어 주세요';return}
+    KEY=k;try{localStorage.setItem('hymn',p)}catch(e){}
+    $('gate').hidden=true;document.querySelector('main').inert=false;
+    song(0).catch(()=>{});
+    await Promise.all(pics.map((e,i)=>file('photo/'+String(i+1).padStart(2,'0')+'.bin','image/jpeg').then(u=>{e.src=u},()=>{e.closest('button').hidden=true})));
+    for(let i=1;i<songs.length;i++)await song(i).catch(()=>{});
+  }catch(e){m.textContent='인터넷 연결을 확인하고 다시 눌러 주세요.';btn.hidden=false}
+  finally{btn.disabled=false}
+}
+const secret=()=>{let s=location.hash.slice(1).match(/^\w{18}/);if(s)return s[0];try{return localStorage.getItem('hymn')}catch(e){return ''}};
+$('gate').querySelector('form').onsubmit=e=>{e.preventDefault();unlock(secret())};
+addEventListener('hashchange',()=>{if(!KEY)unlock(secret())});
+unlock(secret());
+</script>
+</body>
+</html>
