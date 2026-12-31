@@ -93,16 +93,18 @@ li button[aria-current=true] time{color:inherit}
 .s4 .open{color:#fff}
 #show{position:fixed;inset:0;z-index:15;background:var(--ground) url(img/paper.webp) 0 0/320px;overflow:hidden}
 #show[hidden]{display:none}
-#show>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;opacity:0;transition:opacity .7s}
-#show>img.on{opacity:1}
-#close{position:absolute;z-index:2;right:0;top:max(14px,env(safe-area-inset-top));padding:12px 18px 12px 24px;min-height:48px;font-size:19px;background:#fff url(img/paper.webp) 0 0/320px;clip-path:polygon(4% 0,40% 4%,100% 0,100% 96%,60% 100%,3% 95%,0 48%)}
-.strip{position:absolute;z-index:2;left:0;right:0;bottom:0;filter:drop-shadow(0 -4px 5px rgba(20,28,48,.3))}
+#show>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;visibility:hidden;transform-origin:50% 30%;box-shadow:0 0 0 12px #fff,0 6px 26px 12px rgba(20,28,48,.5)}
+#show>img.on,#show>img.under{visibility:visible}#show>img.on{z-index:2}
+#tear{position:absolute;inset:0;z-index:1;background:#fff url(img/paper.webp) 0 0/320px;visibility:hidden}
+#bits{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}#bits img{position:absolute;top:0}
+#close{position:absolute;z-index:5;right:0;top:max(14px,env(safe-area-inset-top));padding:12px 18px 12px 24px;min-height:48px;font-size:19px;background:#fff url(img/paper.webp) 0 0/320px;clip-path:polygon(4% 0,40% 4%,100% 0,100% 96%,60% 100%,3% 95%,0 48%)}
+.strip{position:absolute;z-index:4;left:0;right:0;bottom:0;filter:drop-shadow(0 -4px 5px rgba(20,28,48,.3))}
 .strip>div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;padding:24px 18px calc(16px + env(safe-area-inset-bottom));background:#fff url(img/paper.webp) 0 0/320px;clip-path:polygon(0 9px,14% 3px,31% 8px,52% 1px,70% 7px,88% 2px,100% 8px,100% 100%,0 100%)}
 .strip h2{font-size:21px;font-weight:400;line-height:1.25}
 .strip .keys{margin:0;gap:2px}.strip .keys button{width:48px;height:56px}.strip .keys svg{width:24px;height:24px}
 .strip .keys .play{width:62px;height:62px}.strip .play svg{width:28px;height:28px}
 .bar{grid-column:1/-1;height:8px;margin-top:12px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p,0%),#d5dde2 var(--p,0%))}
-@media (min-aspect-ratio:4/5){#show>img{object-fit:contain;object-position:50% 0;height:calc(100% - 110px);padding:18px}}
+@media (min-aspect-ratio:4/5){#show>img{object-fit:contain;object-position:50% 0;height:calc(100% - 110px);padding:18px;box-shadow:none}#tear{display:none}}
 dialog{border:0;padding:0;margin:auto;background:none;max-width:none;max-height:none}
 dialog::backdrop{background:rgba(24,34,44,.86)}
 dialog button{display:block;background:#fff;padding:10px 10px 30px}
@@ -148,7 +150,7 @@ dialog img{display:block;width:min(92vw,78vh,900px);aspect-ratio:1}
 </div></div>
 </main>
 <button id="mini" class="play" aria-label="재생" hidden><i></i><svg class="tri" viewBox="0 0 32 32"><path d="M8 3l21 13L8 29z"/></svg><svg class="pause" viewBox="0 0 32 32"><path d="M6 4h8v24H6zM18 4h8v24h-8z"/></svg></button>
-<div id="show" role="dialog" aria-modal="true" aria-label="아이들 사진 보며 듣기" hidden><img alt=""><img alt="">
+<div id="show" role="dialog" aria-modal="true" aria-label="아이들 사진 보며 듣기" hidden><img alt=""><img alt=""><i id="tear"></i><div id="bits" aria-hidden="true"></div>
   <button id="close">곡 목록 보기</button>
   <div class="strip"><div><h2 id="now2"></h2><div class="keys">
     <button id="prev2" aria-label="이전 곡"><svg viewBox="0 0 32 32"><path d="M4 5h5v22H4zM28 4v24L10 16z"/></svg></button>
@@ -227,15 +229,55 @@ function fail(){$('oops').hidden=false;body.classList.remove('playing')}
 function toggle(){if(a.paused){if(!shut)show();start()}else a.pause()}
 // 노래하는 동안 아이들 사진을 한 명씩. 짧은 곡에서도 모두 나오도록 곡 길이를 사진 수로 나눈다.
 const tall=[];
-const faces=$('show').querySelectorAll('img'),wide=matchMedia('(min-aspect-ratio:4/5)');
+const faces=$('show').querySelectorAll(':scope>img'),wide=matchMedia('(min-aspect-ratio:4/5)');
 let shut=false,layer=0,shown='';
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let moves=[],turn=0;
+// 찢은 종이 가장자리: 같은 톱니 모양을 왼쪽 밖에서 오른쪽 밖으로 옮긴다
+const jag=[4,-2,3,-4,2,5,-3,1,-5,3,-1,4,-3];
+const torn=x=>'polygon(-5% -5%,'+jag.map((j,i)=>(x+j*.7)+'% '+(i/12*110-5)+'%').join(',')+',-5% 105%)';
+const ways=[
+  [{transform:'translateY(-112%) rotate(-9deg)'},{transform:'translateY(2%) rotate(1.6deg)',offset:.72},{transform:'none'}],
+  'torn',
+  [{transform:'translateX(115%) rotate(10deg)'},{transform:'translateX(-2%) rotate(-1.4deg)',offset:.74},{transform:'none'}],
+  [{transform:'scale(.2) rotate(-14deg)'},{transform:'scale(1.05) rotate(1.5deg)',offset:.7},{transform:'none'}],
+  [{transform:'translateX(-115%) rotate(-10deg)'},{transform:'translateX(2%) rotate(1.4deg)',offset:.74},{transform:'none'}]
+];
+function change(e,old,ms){
+  moves.forEach(m=>m.cancel());moves=[];
+  old.className='under';e.className='on';
+  const done=()=>{if(e.className==='on')old.className=''};
+  if(calm.matches||!e.animate)return done();
+  const k=turn++,w=ways[k%ways.length],o={duration:720,easing:'cubic-bezier(.3,.7,.3,1)'};
+  let m;
+  if(w==='torn'){
+    m=e.animate({clipPath:[torn(-12),torn(112)]},{duration:950,easing:'ease-in-out'});
+    const t=$('tear').animate({clipPath:[torn(-7),torn(117)],visibility:['visible','visible']},{duration:950,easing:'ease-in-out'});moves.push(t);
+  }else m=e.animate(w,o);
+  m.onfinish=done;moves.push(m);
+  // 사진이 멈춰 있지 않게 얼굴 쪽으로 천천히 다가가거나 물러난다
+  moves.push(e.animate({scale:k%2?['1.12','1']:['1','1.12']},{duration:ms+1200,fill:'both'}));
+  scatter();
+}
+// 곡마다 다른 색종이 조각이 얼굴을 가리지 않게 양옆으로 떨어진다
+function scatter(){
+  const box=$('bits'),H=box.clientHeight,W=box.clientWidth,kinds=[...new Set(songs[n].b.map(b=>b[0]))];
+  for(let i=0;i<8&&box.childElementCount<20;i++){
+    const f=pic(kinds[i%kinds.length]),s=Math.min(W,700)*(.1+Math.random()*.07),edge=Math.random()*.15*W;
+    f.style.width=s+'px';f.style.left=(i%2?W-s-edge+s*.3:edge-s*.3)+'px';
+    const a0=Math.random()*80-40,a1=a0+(Math.random()*240-120),d=(Math.random()*2-1)*W*.05;box.append(f);
+    const m=f.animate([{transform:`translate(0,${-s*2}px) rotate(${a0}deg)`},{transform:`translate(${d}px,${H*.5}px) rotate(${(a0+a1)/2}deg)`},{transform:`translate(0,${H+s}px) rotate(${a1}deg)`}],{duration:2300+Math.random()*1300,delay:i*90,fill:'both',easing:'cubic-bezier(.4,.1,.8,.8)'});
+    m.onfinish=()=>f.remove();
+  }
+}
+const freeze=stop=>$('show').getAnimations&&$('show').getAnimations({subtree:true}).forEach(m=>stop?m.pause():m.playState==='paused'&&m.play());
 function face(){
   if($('show').hidden)return;
   const m=document.querySelectorAll('#photos img'),c=m.length,turns=c*Math.max(1,Math.round(len()/(c*4.5)));
   const at=k=>(Math.min(turns-1,Math.floor(a.currentTime/len()*turns))+k+n*3)%c,pick=k=>!wide.matches&&tall[k]||m[k].src;
   const u=pick(at(0));if(!u||u===shown)return;shown=u;
   const e=faces[layer^=1];e.src=u;
-  const swap=()=>{if(shown===u){e.classList.add('on');faces[layer^1].classList.remove('on')}};
+  const swap=()=>{if(shown===u)change(e,faces[layer^1],len()/turns*1000)};
   e.decode?e.decode().then(swap,swap):swap();
   const x=pick(at(1));if(x)new Image().src=x;
 }
@@ -243,12 +285,12 @@ wide.addEventListener&&wide.addEventListener('change',face);
 // 뒤로 가기를 누르면 페이지를 나가지 않고 사진만 닫힌다
 function show(){if(!$('show').hidden)return;$('show').hidden=false;document.querySelector('main').inert=true;document.body.style.overflow='hidden';
   history.pushState({show:1},'',location.href);face();$('close').focus({preventScroll:true})}
-function hide(back){if($('show').hidden)return;$('show').hidden=true;document.querySelector('main').inert=false;document.body.style.overflow='';
+function hide(back){if($('show').hidden)return;$('show').hidden=true;$('bits').textContent='';document.querySelector('main').inert=false;document.body.style.overflow='';
   if(!back&&history.state&&history.state.show)history.back()}
 addEventListener('popstate',()=>{if(!$('show').hidden){shut=true;hide(true)}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('show').hidden)$('close').click()});
 if(history.state&&history.state.show)history.replaceState(null,'',location.href);
-const state=()=>{const on=!a.paused&&!a.ended;body.classList.toggle('playing',on);for(const b of [$('play'),$('mini'),$('play2')])b.setAttribute('aria-label',on?'일시정지':'재생')};
+const state=()=>{const on=!a.paused&&!a.ended;freeze(!on);body.classList.toggle('playing',on);for(const b of [$('play'),$('mini'),$('play2')])b.setAttribute('aria-label',on?'일시정지':'재생')};
 a.onplay=a.onpause=state;a.ontimeupdate=draw;a.onerror=fail;
 a.onloadedmetadata=()=>{$('dur').textContent=mm(len())};
 a.onended=()=>n<songs.length-1?go(n+1,true):(go(0,false),state());
